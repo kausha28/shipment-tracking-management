@@ -3,7 +3,12 @@
   "name": "digitalrakshak/shipment-management-api",
   "type": "project",
   "description": "Shipment tracking and management API",
-  "keywords": ["laravel", "shipment", "tracking", "api"],
+  "keywords": [
+    "laravel",
+    "shipment",
+    "tracking",
+    "api"
+  ],
   "license": "MIT",
   "require": {
     "php": "^8.2",
@@ -15,13 +20,33 @@
     "mockery/mockery": "^1.6",
     "phpunit/phpunit": "^11.0"
   },
-  "autoload": { "psr-4": { "App\": "app/", "Database\Factories\": "database/factories/", "Database\Seeders\": "database/seeders/" } },
-  "autoload-dev": { "psr-4": { "Tests\": "tests/" } },
+  "autoload": {
+    "psr-4": {
+      "App\\\\": "app/",
+      "Database\\\\Factories\\\\": "database/factories/",
+      "Database\\\\Seeders\\\\": "database/seeders/"
+    }
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "Tests\\\\": "tests/"
+    }
+  },
   "scripts": {
-    "post-autoload-dump": ["Illuminate\Foundation\ComposerScripts::postAutoloadDump", "@php artisan package:discover --ansi"],
+    "post-autoload-dump": [
+      "Illuminate\\\\Foundation\\\\ComposerScripts::postAutoloadDump",
+      "@php artisan package:discover --ansi"
+    ],
     "test": "@php artisan test"
   },
-  "config": { "optimize-autoloader": true, "preferred-install": "dist", "sort-packages": true, "allow-plugins": { "php-http/discovery": true } },
+  "config": {
+    "optimize-autoloader": true,
+    "preferred-install": "dist",
+    "sort-packages": true,
+    "allow-plugins": {
+      "php-http/discovery": true
+    }
+  },
   "minimum-stability": "stable",
   "prefer-stable": true
 }
