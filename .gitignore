@@ -1,0 +1,17 @@
+.DS_Store
+.idea/
+.vscode/
+.env
+.env.*
+!.env.example
+!.env.local.example
+node_modules/
+.next/
+out/
+dist/
+coverage/
+/vendor/
+/backend/storage/*.key
+/backend/storage/logs/*
+/backend/bootstrap/cache/*.php
+.phpunit.cache/

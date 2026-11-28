@@ -1,0 +1,4 @@
+import type { ShipmentStatus } from "@/types";
+const labels:Record<ShipmentStatus,string> = { booked:"Booked", dispatched:"Dispatched", in_transit:"In transit", out_for_delivery:"Out for delivery", delivered:"Delivered", delivery_failed:"Delivery failed", returned:"Returned" };
+const styles:Record<ShipmentStatus,string> = { booked:"bg-slate-100 text-slate-700", dispatched:"bg-blue-100 text-blue-700", in_transit:"bg-indigo-100 text-indigo-700", out_for_delivery:"bg-amber-100 text-amber-800", delivered:"bg-emerald-100 text-emerald-700", delivery_failed:"bg-rose-100 text-rose-700", returned:"bg-orange-100 text-orange-800" };
+export function StatusBadge({status}:{status:ShipmentStatus}) { return <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${styles[status]}`}>{labels[status]}</span>; }
