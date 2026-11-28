@@ -49,7 +49,7 @@ class ShipmentService
             $latest = $locked->trackingEvents()->orderByDesc('occurred_at')->first();
             if ($latest && (!$locked->last_tracking_at || $latest->occurred_at->greaterThanOrEqualTo($locked->last_tracking_at))) {
                 $locked->status = $latest->status;
-                $locked->last_tracking_at = now();
+                $locked->last_tracking_at = $latest->occurred_at;
                 $locked->save();
             }
             return $locked->fresh(['order', 'trackingEvents']);

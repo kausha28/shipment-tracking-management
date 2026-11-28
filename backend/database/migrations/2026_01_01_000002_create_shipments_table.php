@@ -11,7 +11,7 @@ return new class extends Migration {
         $table->string('package_description')->nullable(); $table->decimal('weight_kg', 8, 2)->nullable(); $table->decimal('length_cm', 8, 2)->nullable(); $table->decimal('width_cm', 8, 2)->nullable(); $table->decimal('height_cm', 8, 2)->nullable();
         $table->string('provider_code', 50); $table->string('provider_name'); $table->string('tracking_number', 100); $table->enum('status', ['booked','dispatched','in_transit','out_for_delivery','delivered','delivery_failed','returned'])->default('booked');
         $table->timestamp('booked_at'); $table->timestamp('last_tracking_at')->nullable(); $table->timestamps();
-        $table->index(['status', 'created_at']); $table->index(['order_id', 'created_at']); $table->index('tracking_number');
+        $table->index(['status', 'created_at']); $table->index(['order_id', 'created_at']); $table->unique(['provider_code', 'tracking_number'], 'provider_tracking_unique');
     }); }
     public function down(): void { Schema::dropIfExists('shipments'); }
 };

@@ -30,7 +30,7 @@ class ShipmentController extends Controller
             'state' => ['required', 'string', 'max:100'], 'postal_code' => ['required', 'string', 'max:20'], 'country' => ['required', 'string', 'size:2'],
             'package_description' => ['nullable', 'string', 'max:255'], 'weight_kg' => ['nullable', 'numeric', 'gt:0', 'max:999999'],
             'length_cm' => ['nullable', 'numeric', 'gt:0'], 'width_cm' => ['nullable', 'numeric', 'gt:0'], 'height_cm' => ['nullable', 'numeric', 'gt:0'],
-            'provider_code' => ['required', 'string', 'max:50'], 'provider_name' => ['required', 'string', 'max:100'], 'tracking_number' => ['required', 'string', 'max:100'],
+            'provider_code' => ['required', 'string', 'max:50'], 'provider_name' => ['required', 'string', 'max:100'], 'tracking_number' => ['required', 'string', 'max:100', \Illuminate\Validation\Rule::unique('shipments', 'tracking_number')->where(fn ($query) => $query->where('provider_code', $request->input('provider_code')))],
         ]);
         $shipment = $service->create($data);
         return response()->json(['message' => 'Shipment created successfully.', 'data' => $shipment], 201);
