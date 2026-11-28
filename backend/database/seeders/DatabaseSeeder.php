@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Order;
+use App\Models\OrderItem;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
@@ -18,11 +19,22 @@ class DatabaseSeeder extends Seeder
             ['ORD-1006','Anaya Rao','anaya@example.test','9876500006','5 Indiranagar','','Bengaluru','Karnataka','560038','IN','processed'],
         ];
         foreach ($samples as $row) {
-            Order::firstOrCreate(['order_number' => $row[0]], [
+            $order = Order::firstOrCreate(['order_number' => $row[0]], [
                 'customer_name'=>$row[1], 'customer_email'=>$row[2], 'customer_phone'=>$row[3], 'shipping_address_line1'=>$row[4],
                 'shipping_address_line2'=>$row[5] ?: null, 'shipping_city'=>$row[6], 'shipping_state'=>$row[7], 'shipping_postal_code'=>$row[8], 'shipping_country'=>$row[9],
                 'status'=>$row[10], 'processed_at'=>$row[10] === 'processed' ? now()->subDays(2) : null,
             ]);
+
+            $products = [
+                ['SKU-TSHIRT-01', 'Classic Cotton T-Shirt', 3, 499.00],
+                ['SKU-JEANS-02', 'Regular Fit Jeans', 2, 1299.00],
+                ['SKU-SHOES-03', 'Everyday Sneakers', 1, 1899.00],
+            ];
+            foreach ($products as [$sku, $name, $quantity, $price]) {
+                OrderItem::firstOrCreate(['order_id' => $order->id, 'sku' => $sku], [
+                    'product_name' => $name, 'quantity' => $quantity, 'unit_price' => $price,
+                ]);
+            }
         }
     }
 }

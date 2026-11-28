@@ -12,4 +12,5 @@ class Shipment extends Model
     protected function casts(): array { return ['weight_kg' => 'decimal:2', 'length_cm' => 'decimal:2', 'width_cm' => 'decimal:2', 'height_cm' => 'decimal:2', 'booked_at' => 'datetime', 'last_tracking_at' => 'datetime']; }
     public function order(): BelongsTo { return $this->belongsTo(Order::class); }
     public function trackingEvents(): HasMany { return $this->hasMany(TrackingEvent::class)->orderByDesc('occurred_at'); }
+    public function items(): HasMany { return $this->hasMany(ShipmentItem::class)->with('orderItem'); }
 }

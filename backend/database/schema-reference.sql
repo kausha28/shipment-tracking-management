@@ -1,0 +1,6 @@
+-- Reference only; Laravel migrations are authoritative.
+-- orders includes fulfillment_status: unfulfilled | partially_shipped | fully_allocated
+-- order_items stores each product line and ordered quantity.
+-- shipment_items allocates a quantity of an order line to a particular shipment.
+-- An order item may be split across multiple shipments, but total allocated
+-- quantity must never exceed the original order item quantity.

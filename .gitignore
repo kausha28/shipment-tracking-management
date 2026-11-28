@@ -15,3 +15,10 @@ coverage/
 /backend/storage/logs/*
 /backend/bootstrap/cache/*.php
 .phpunit.cache/
+/backend/vendor/
+/backend/bootstrap/cache/*
+!/backend/bootstrap/cache/.gitignore
+/backend/storage/framework/cache/*
+/backend/storage/framework/sessions/*
+/backend/storage/framework/views/*
+/backend/storage/framework/testing/*

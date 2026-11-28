@@ -22,7 +22,7 @@ The mock carrier adapter is deliberately isolated behind `TrackingProviderInterf
 Create a database and user in MySQL:
 
 ```sql
-CREATE DATABASE shipment_management CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE DATABASE shipment_tracking CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 CREATE USER 'shipment_user'@'localhost' IDENTIFIED BY 'change-this-local-password';
 GRANT ALL PRIVILEGES ON shipment_management.* TO 'shipment_user'@'localhost';
 FLUSH PRIVILEGES;
@@ -44,14 +44,14 @@ APP_URL=http://127.0.0.1:8000
 FRONTEND_URL=http://localhost:3000
 ```
 
-Then run:
+Then run (for an existing local database, this applies only the new migrations and adds any missing sample order lines):
 
 ```bash
 php artisan migrate --seed
 php artisan serve
 ```
 
-API base URL: `http://127.0.0.1:8000/api`
+API base URL: `http://127.0.0.1:8000/api/v1`
 
 Seeded demo login is not required: this assessment build exposes the admin API locally without authentication. Before production use, add Laravel Sanctum authentication, authorization policies and rate limits. Do not expose this API publicly as-is.
 
@@ -90,22 +90,26 @@ npm run build
 | GET | `/api/orders` | Searchable/paginated orders |
 | GET | `/api/orders/eligible` | Processed orders available for shipment creation |
 | GET | `/api/shipments` | Search/filter/paginate shipments |
+| GET | `/api/shipments/export` | Export all matching shipments as CSV (respects search/status filters) |
 | POST | `/api/shipments` | Create shipment against processed order |
 | GET | `/api/shipments/{id}` | Shipment, order and tracking timeline |
 | POST | `/api/shipments/{id}/refresh` | Fetch mock carrier events and persist new events |
 
 Shipment status values: `booked`, `dispatched`, `in_transit`, `out_for_delivery`, `delivered`, `delivery_failed`, `returned`.
-Order statuses include `pending`, `processed`, `cancelled`, `completed`.
+Order statuses include `pending`, `processed`, `cancelled`, `completed`. Fulfillment status is tracked separately as `unfulfilled`, `partially_shipped` or `fully_allocated`.
 
 ## Business rules and implementation notes
 
 - Only orders with `processed` status can receive a shipment.
-- One order can have multiple shipments.
+- One order can have multiple shipments, and each shipment stores the selected order items and quantities.
+- Order item quantities can be split across shipments; backend transactions lock order/order-item rows and reject allocations above the remaining quantity.
+- Orders track fulfillment separately using `unfulfilled`, `partially_shipped` and `fully_allocated`. The order status changes to `completed` only when all ordered units have been allocated to shipments; this is allocation completion, not proof of delivery.
+- The create-shipment form asks whether to create another shipment and can reopen the order with its remaining quantities. A shipment created before the item-allocation migrations has no historical item allocation; for a disposable demo database, use `php artisan migrate:fresh --seed` to rebuild all sample data (this deletes existing database records). Remaining items are not discarded when the user chooses to finish for now.
 - Shipment status is independent of order status.
 - Shipment references are generated server-side (`SHP-YYYYMMDD-XXXXXXXX`).
 - Tracking events have a unique provider event key per shipment. Repeated refreshes are idempotent.
 - Shipment creation uses a DB transaction and locks the order row while checking eligibility.
-- Listing search, status filtering and pagination execute on the backend.
+- Listing search, status filtering and pagination execute on the backend. CSV export uses the same search/status filters and exports all matching records, not only the current page.
 - Dashboard counts are database aggregates, not hardcoded UI values.
 - Tracking provider integration is mock-only. No external carrier API is called.
 
@@ -130,4 +134,4 @@ Never commit `.env`, `.env.local`, credentials, customer data or production secr
 
 ## Testing
 
-The Laravel feature tests cover eligible/ineligible order shipment creation, shipment listing, tracking refresh idempotency and shipment detail retrieval. Run with a test database configured in `phpunit.xml` or use SQLite in-memory if the PDO SQLite extension is installed.
+The Laravel feature tests cover eligible/ineligible order shipment creation, item quantity allocation across shipments, over-allocation prevention, automatic order completion after full allocation, shipment CSV export, shipment listing and tracking refresh idempotency. Run with a test database configured in `phpunit.xml` or use SQLite in-memory if the PDO SQLite extension is installed.
